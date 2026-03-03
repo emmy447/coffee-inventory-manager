@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>{% block title %}Coffee Inventory{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>Coffee Inventory</h1>
+        <p>Simple stock tracking for café workflow</p>
+      </div>
+      <div class="actions">
+        <a class="btn-secondary btn" href="{{ url_for('inventory') }}">Inventory</a>
+        <a class="btn" href="{{ url_for('add_ingredient') }}">+ Add Ingredient</a>
+      </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="card">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</body>
+</html>

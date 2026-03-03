@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Inventory{% endblock %}
+
+{% block content %}
+  <h2 style="margin-top:0;">Inventory</h2>
+  <p class="muted">Track ingredients and spot low stock quickly.</p>
+
+  <form method="GET" action="{{ url_for('inventory') }}">
+      <label>Category:</label>
+      <select name="category">
+          <option value="">All Categories</option>
+          {% for cat in categories %}
+          <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>
+              {{ cat }}
+          </option>
+          {% endfor %}
+      </select>
+
+      <label style="margin-left: 10px;">
+          <input type="checkbox" name="low_stock" value="1" {% if low_stock == "1" %}checked{% endif %}>
+          Low Stock Only
+      </label>
+
+      <button type="submit">Apply</button>
+      <a href="{{ url_for('inventory') }}">Clear</a>
+  </form>
+
+  {% if low_stock == "1" %}
+      <p><strong>Showing: LOW STOCK ONLY</strong></p>
+  {% endif %}
+
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Category</th>
+        <th>Stock</th>
+        <th>Supplier</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in ingredients %}
+        <tr>
+          <td>
+            <strong>{{ item.name }}</strong>
+            {% if item.quantity <= item.threshold %}
+              <span class="badge badge-low">Low</span>
+            {% endif %}
+          </td>
+          <td class="muted">{{ item.category }}</td>
+          <td>{{ item.quantity }} {{ item.unit }}
+              <span class="muted">(min {{ item.threshold }})</span>
+          </td>
+          <td class="muted">{{ item.supplier or "—" }}</td>
+          <td style="white-space:nowrap;">
+            <a class="btn btn-secondary"
+               href="{{ url_for('edit_ingredient', item_id=item.id) }}">
+               Edit
+            </a>
+
+            <form method="POST"
+                  action="{{ url_for('delete_ingredient', item_id=item.id) }}"
+                  style="display:inline;">
+              <button class="btn btn-danger"
+                      type="submit"
+                      onclick="return confirm('Delete {{ item.name }}? This cannot be undone.')">
+                Delete
+              </button>
+            </form>
+          </td>
+        </tr>
+      {% endfor %}
+
+      {% if ingredients|length == 0 %}
+        <tr>
+          <td colspan="5" class="muted">
+            No ingredients yet. Add your first one!
+          </td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+{% endblock %}
